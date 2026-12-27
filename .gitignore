@@ -1,0 +1,13 @@
+tools/
+build/
+.gradle/
+gradle-*/
+gnucobol-3.2/
+/bridge/
+*.zip
+*.tar.gz
+*.log
+*.exe
+*.dll
+*.bak
+!contracts/test-vectors/cobol-output.log

@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+application {
+    mainClass = 'bridge.Main'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+// One cobc task per program; file name must equal PROGRAM-ID
+def cobolOut = layout.buildDirectory.dir('cobol')
+def buildCobol = tasks.register('buildCobol')
+fileTree('src/main/cobol') { include '*.cbl' }.each { src ->
+    def name = src.name - '.cbl'
+    def one = tasks.register("cobc_$name", Exec) {
+        def dll = cobolOut.get().file("${name}.dll").asFile
+        inputs.file src
+        outputs.file dll
+        doFirst { dll.parentFile.mkdirs() }
+        commandLine 'cobc', '-m', '-o', dll, src
+    }
+    buildCobol.configure { dependsOn one }
+}
+
+def agentJar = tasks.register('agentJar', Jar) {
+    archiveFileName = 'agent.jar'
+    from sourceSets.main.output
+    manifest { attributes 'Premain-Class': 'bridge.CobolAgent' }
+}
+
+def runFlags = {
+    dependsOn buildCobol, agentJar
+    jvmArgs '--enable-native-access=ALL-UNNAMED',
+            "-javaagent:${agentJar.get().archiveFile.get().asFile}",
+            "-Dcobol.dir=${cobolOut.get().asFile}"
+}
+tasks.withType(JavaExec).configureEach(runFlags)
+tasks.named('test') {
+    dependsOn buildCobol, agentJar
+    jvmArgs '--enable-native-access=ALL-UNNAMED',
+            "-javaagent:${agentJar.get().archiveFile.get().asFile}",
+            "-Dcobol.dir=${cobolOut.get().asFile}"
+    useJUnitPlatform()
+    testLogging { exceptionFormat = 'full' }
+}
