@@ -1,56 +1,46 @@
 # COBOL-on-JVM Bridge
 
-Call existing COBOL programs from ordinary Java with an annotation — no rewriting, no manual marshalling.
+Call COBOL programs from Java with an annotation. Windows 10/11 x64 only.
 
-## Prerequisites (Windows x64)
-
-Install the JDK and MSYS2:
+## 1. Install the tools
 
 ```powershell
 winget install EclipseAdoptium.Temurin.25.JDK
 winget install MSYS2.MSYS2
+C:\msys64\usr\bin\pacman.exe -Syu
+C:\msys64\usr\bin\pacman.exe -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gnucobol
 ```
 
-Update MSYS2 and install GnuCOBOL:
+If the `-Syu` step closes or asks to restart, run it again. Keep the default folder `C:\msys64`.
+
+## 2. Set user variables
 
 ```powershell
-pacman -Syu
-pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gnucobol
+$jdk = Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Filter "jdk-25*" | Select-Object -First 1
+$u = "C:/msys64/ucrt64"
+$vars = @{
+    JAVA_HOME      = $jdk.FullName
+    COB_CC         = "$u/bin/gcc.exe"
+    COB_CONFIG_DIR = "$u/share/gnucobol/config"
+    COB_COPY_DIR   = "$u/share/gnucobol/copy"
+    COB_CFLAGS     = "-pipe -I$u/include"
+    COB_LIBS       = "-L$u/lib -lcob"
+}
+$vars.GetEnumerator() | ForEach-Object { [Environment]::SetEnvironmentVariable($_.Key, $_.Value, "User") }
+$old = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "C:\msys64\ucrt64\bin;$old", "User")
 ```
 
-## Environment variables
+Restart the PC, then check `java -version` (25) and `cobc --version` (3.2).
 
-Set these as **user variables** (PowerShell):
+## 3. Run
+
+Unzip the project to `C:\dev\cobol-bridge`, then:
 
 ```powershell
-[Environment]::SetEnvironmentVariable("JAVA_HOME", "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot", "User")
-[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";C:\msys64\ucrt64\bin", "User")
-[Environment]::SetEnvironmentVariable("COB_CC", "gcc", "User")
-[Environment]::SetEnvironmentVariable("COB_CONFIG_DIR", "C:\msys64\ucrt64\share\gnucob\config", "User")
-[Environment]::SetEnvironmentVariable("COB_COPY_DIR", "C:\msys64\ucrt64\share\gnucob\copy", "User")
-[Environment]::SetEnvironmentVariable("COB_CFLAGS", "", "User")
-[Environment]::SetEnvironmentVariable("COB_LIBS", "", "User")
+cd C:\dev\cobol-bridge
+.\gradlew.bat clean test
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1
 ```
 
-Close and **open a new terminal** so the variables take effect, then verify:
-
-```powershell
-java -version
-cobc --version
-```
-
-## Run the tests
-
-```powershell
-.\gradlew.bat clean test --rerun-tasks
-```
-
-## Run the demo
-
-```powershell
-.\demo.ps1
-```
-
-## Benchmarks
-
-See `docs/BENCHMARK.md` for the single-thread `InterestService.interest` measurement.
+Benchmark results are in `docs\BENCHMARK.md`.
