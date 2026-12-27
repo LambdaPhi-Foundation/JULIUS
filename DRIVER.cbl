@@ -114,10 +114,64 @@
        MOVE 0 TO WS-INTEREST
        CALL "CALCINT" USING WS-PRINCIPAL WS-RATE WS-YEARS WS-INTEREST
        MOVE WS-INTEREST TO WS-DISP-DEC
-       DISPLAY "  principal=999999999.99 rate=9.9999 years=99999 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
-       
-       *>----------------------------------------------------------------------------*
-       *> BINTEST Tests (COMP-5 round-trip)
+        DISPLAY "  principal=999999999.99 rate=9.9999 years=99999 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
+        
+        *> Test 9: Max principal, rate 1.0000
+        MOVE 999999999.99 TO WS-PRINCIPAL
+        MOVE 1.0000 TO WS-RATE
+        MOVE 1 TO WS-YEARS
+        MOVE 0 TO WS-INTEREST
+        CALL "CALCINT" USING WS-PRINCIPAL WS-RATE WS-YEARS WS-INTEREST
+        MOVE WS-INTEREST TO WS-DISP-DEC
+        DISPLAY "  principal=999999999.99 rate=1.0000 years=1 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
+        
+        *> Test 10: Min principal, rate 1.0000
+        MOVE -999999999.99 TO WS-PRINCIPAL
+        MOVE 1.0000 TO WS-RATE
+        MOVE 1 TO WS-YEARS
+        MOVE 0 TO WS-INTEREST
+        CALL "CALCINT" USING WS-PRINCIPAL WS-RATE WS-YEARS WS-INTEREST
+        MOVE WS-INTEREST TO WS-DISP-DEC
+        DISPLAY "  principal=-999999999.99 rate=1.0000 years=1 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
+        
+        *> Test 11: Rate just over 1.0 (overflow)
+        MOVE 999999999.99 TO WS-PRINCIPAL
+        MOVE 1.0001 TO WS-RATE
+        MOVE 1 TO WS-YEARS
+        MOVE 0 TO WS-INTEREST
+        CALL "CALCINT" USING WS-PRINCIPAL WS-RATE WS-YEARS WS-INTEREST
+        MOVE WS-INTEREST TO WS-DISP-DEC
+        DISPLAY "  principal=999999999.99 rate=1.0001 years=1 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
+        
+        *> Test 12: Tiny principal, max rate
+        MOVE 0.01 TO WS-PRINCIPAL
+        MOVE 9.9999 TO WS-RATE
+        MOVE 1 TO WS-YEARS
+        MOVE 0 TO WS-INTEREST
+        CALL "CALCINT" USING WS-PRINCIPAL WS-RATE WS-YEARS WS-INTEREST
+        MOVE WS-INTEREST TO WS-DISP-DEC
+        DISPLAY "  principal=0.01 rate=9.9999 years=1 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
+        
+        *> Test 13: Below halfway rounding positive 0.0049
+        MOVE 1.00 TO WS-PRINCIPAL
+        MOVE 0.0049 TO WS-RATE
+        MOVE 1 TO WS-YEARS
+        MOVE 0 TO WS-INTEREST
+        CALL "CALCINT" USING WS-PRINCIPAL WS-RATE WS-YEARS WS-INTEREST
+        MOVE WS-INTEREST TO WS-DISP-DEC
+        DISPLAY "  principal=1.00 rate=0.0049 years=1 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
+        
+        *> Test 14: Below halfway rounding negative -0.0049
+        MOVE -1.00 TO WS-PRINCIPAL
+        MOVE 0.0049 TO WS-RATE
+        MOVE 1 TO WS-YEARS
+        MOVE 0 TO WS-INTEREST
+        CALL "CALCINT" USING WS-PRINCIPAL WS-RATE WS-YEARS WS-INTEREST
+        MOVE WS-INTEREST TO WS-DISP-DEC
+        DISPLAY "  principal=-1.00 rate=0.0049 years=1 -> interest=" WS-DISP-DEC " rc=" RETURN-CODE
+        
+        *>----------------------------------------------------------------------------*
+        *> BINTEST Tests (COMP-5 round-trip)
        *>----------------------------------------------------------------------------*
        DISPLAY " ".
        DISPLAY "--- BINTEST ---".
