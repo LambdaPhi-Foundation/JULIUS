@@ -12,7 +12,7 @@ class BenchmarkTest {
         InterestService service = new InterestService();
 
         // Warm up
-        int warmup = 100;
+        int warmup = 20000;
         for (int i = 0; i < warmup; i++) {
             service.interest(new BigDecimal("100.00"), new BigDecimal("0.0500"), 1);
         }

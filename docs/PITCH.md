@@ -31,7 +31,7 @@ LOOPCALC returned 152.50. All through annotated Java methods, never `invokeTyped
 
 **(1:45–2:30) What's proven**
 
-"Fifty-three tests pass. COMP-3 and COMP-5 round-trip against values from real COBOL
+"Sixty-one tests pass. COMP-3 and COMP-5 round-trip against values from real COBOL
 runs — we saved the `cobol-output.log` from our compiled COBOL driver and copied the
 expected values into Java tests. Rounding, overflow, negative values, zero rate, zero
 years — all verified. Concurrency: eight threads, 25 calls each, all correct through
@@ -41,7 +41,7 @@ dumps before and after."
 **(2:30–3:00) The ask**
 
 "This is M5/M6 of an 11-milestone plan. The bridge works for three COBOL programs on
-Windows x64 with JDK 25 and GnuCOBOL 3.2. It is not production-ready — no benchmarks,
+Windows x64 with JDK 25 and GnuCOBOL 3.2. It is not production-ready — see `docs/BENCHMARK.md` for the single-thread measurement,
 no DLL unloading. What we need now is the screening package
 feedback: what's missing, what's risky, and whether this is worth hardening to M8."
 
@@ -51,8 +51,8 @@ feedback: what's missing, what's risky, and whether this is worth hardening to M
 
 **Q1: Is this production-ready?**
 
-A: No. It passes 53 tests on Windows x64 with JDK 25 and GnuCOBOL 3.2, but there are no
-benchmarks (we deliberately claim no performance numbers), no DLL
+A: No. It passes 61 tests on Windows x64 with JDK 25 and GnuCOBOL 3.2, but there are no
+benchmarks (see `docs/BENCHMARK.md` for the single-thread measurement), no DLL
 unloading, and no hot reload. Agent-backed calls use per-call memory (`Arena.ofConfined()`)
 that is freed after each call, but non-agent paths (`invoke`, `invokeTyped`) still allocate
 from `GLOBAL`. It is a proof of concept at M5/M6, not a production artifact.

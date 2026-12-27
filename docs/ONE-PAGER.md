@@ -46,7 +46,7 @@ Verified results from real COBOL runs (`contracts/test-vectors/cobol-output.log`
 - `acctState(1, ctx)` → ACCT-NUM `001001`, ACCT-BAL `0.00`, ACCT-STAT `IN` (rc=0)
 - `loopCalc(100.00, 5, 10.50)` → `152.50` (rc=0)
 
-**53 tests pass, 0 failures** (`.\gradlew.bat clean test --rerun-tasks`).
+**61 tests pass, 0 failures** (`.\gradlew.bat clean test --rerun-tasks`).
 
 ## Limitations
 
@@ -56,7 +56,7 @@ Verified results from real COBOL runs (`contracts/test-vectors/cobol-output.log`
   libcob keeps global state. No concurrent native execution.
 - **Windows x64 only:** Requires x64 JDK 25 and x64 GnuCOBOL 3.2. DLL bitness must
   match the JVM bitness.
-- **No production readiness:** No benchmarks (numbers are deliberately not claimed),
+- **No production readiness:** See `docs/BENCHMARK.md` for the single-thread measurement (numbers are deliberately not otherwise claimed),
   no DLL unloading, no hot reload.
 - **COBOL `DISPLAY` is invisible:** It writes through the C runtime, not
   `System.out`, so it does not appear in Java output or test reports.
