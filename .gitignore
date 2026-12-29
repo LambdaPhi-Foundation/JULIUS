@@ -11,3 +11,4 @@ gnucobol-3.2/
 *.dll
 *.bak
 !contracts/test-vectors/cobol-output.log
+bin/
